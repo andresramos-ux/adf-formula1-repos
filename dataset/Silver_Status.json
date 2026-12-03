@@ -1,0 +1,29 @@
+{
+	"name": "Silver_Status",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "sql_db_formula1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Silver"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "status_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "status",
+				"type": "varchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "silver",
+			"table": "status"
+		}
+	}
+}

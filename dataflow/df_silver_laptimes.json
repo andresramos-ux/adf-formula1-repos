@@ -1,0 +1,71 @@
+{
+	"name": "df_silver_laptimes",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_LapTimes",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_LapTimes",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          lap as string,",
+				"          position as string,",
+				"          time as string,",
+				"          milliseconds as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(raceId = toInteger(trim(raceId)),",
+				"          driverId = toInteger(trim(driverId)),",
+				"          lap = toInteger(trim(lap)),",
+				"          position = iif(isNull(position) || trim(position) == '' || lower(trim(position)) == '\\\\n' || lower(trim(position)) == 'null', toInteger(null()), toInteger(trim(position))),",
+				"          time = iif(isNull(time) || trim(time) == '' || lower(trim(time)) == '\\\\n' || lower(trim(time)) == 'null', toString(null()), trim(time)),",
+				"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '' || lower(trim(milliseconds)) == '\\\\n' || lower(trim(milliseconds)) == 'null', toInteger(null()), toInteger(trim(milliseconds)))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          lap as integer,",
+				"          position as integer,",
+				"          time as string,",
+				"          milliseconds as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

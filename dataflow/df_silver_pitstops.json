@@ -1,0 +1,77 @@
+{
+	"name": "df_silver_pitstops",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_Pitstops",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Pitstops",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          stop as string,",
+				"          lap as string,",
+				"          time as string,",
+				"          duration as string,",
+				"          milliseconds as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(raceId = toInteger(trim(raceId)),",
+				"          driverId = toInteger(trim(driverId)),",
+				"          stop = toInteger(trim(stop))) ~> derivedColumn1",
+				"derivedColumn1 derive(lap = iif(isNull(lap) || trim(lap) == '' || lower(trim(lap)) == '\\\\n' || lower(trim(lap)) == 'null', toInteger(null()), toInteger(trim(lap))),",
+				"          time = iif(isNull(time) || trim(time) == '' || lower(trim(time)) == '\\\\n' || lower(trim(time)) == 'null', toString(null()), trim(time)),",
+				"          duration = iif(isNull(duration) || trim(duration) == '' || lower(trim(duration)) == '\\\\n' || lower(trim(duration)) == 'null', toString(null()), trim(duration)),",
+				"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '' || lower(trim(milliseconds)) == '\\\\n' || lower(trim(milliseconds)) == 'null', toInteger(null()), toInteger(trim(milliseconds)))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          stop as integer,",
+				"          lap as integer,",
+				"          time as timestamp,",
+				"          duration as string,",
+				"          milliseconds as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

@@ -1,0 +1,54 @@
+{
+	"name": "Silver_Pitstops",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "sql_db_formula1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Silver"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "race_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "driver_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "stop",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "lap",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "time",
+				"type": "time",
+				"scale": 7
+			},
+			{
+				"name": "duration",
+				"type": "varchar"
+			},
+			{
+				"name": "milliseconds",
+				"type": "int",
+				"precision": 10
+			}
+		],
+		"typeProperties": {
+			"schema": "silver",
+			"table": "pit_stops"
+		}
+	}
+}

@@ -1,0 +1,98 @@
+{
+	"name": "df_Silver_Drivers",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Drivers",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Drivers",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				},
+				{
+					"name": "derivedColumn3"
+				},
+				{
+					"name": "aggregate1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverId as string,",
+				"          driverRef as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(driverId = toInteger(trim(driverId)),",
+				"          driverRef = iif(isNull(driverRef) || trim(driverRef) == '' || lower(trim(driverRef)) == '\\\\n', toString(null()), trim(driverRef)),",
+				"          number = iif(isNull(number) || trim(number) == '' || lower(trim(number)) == '\\\\n' || lower(trim(number)) == 'n/a', toInteger(null()), toInteger(trim(number)))) ~> derivedColumn1",
+				"derivedColumn1 derive(code = iif(isNull(code) || trim(code) == '' || lower(trim(code)) == '\\\\n' || lower(trim(code)) == 'n/a', toString(null()), trim(code)),",
+				"          forename = iif(isNull(forename) || trim(forename) == '' || lower(trim(forename)) == '\\\\n', toString(null()), trim(forename)),",
+				"          surname = iif(isNull(surname) || trim(surname) == '' || lower(trim(surname)) == '\\\\n', toString(null()), trim(surname))) ~> derivedColumn2",
+				"derivedColumn2 derive(dob = iif(isNull(dob) || trim(dob) == '' || lower(trim(dob)) == '\\\\n', toDate(toString(null()), 'yyyy-MM-dd'), toDate(replace(trim(dob), '/', '-'), 'yyyy-MM-dd')),",
+				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || lower(trim(nationality)) == '\\\\n', toString(null()), trim(nationality)),",
+				"          url = iif(isNull(url) || trim(url) == '' || lower(trim(url)) == '\\\\n', toString(null()), trim(url))) ~> derivedColumn3",
+				"derivedColumn3 aggregate(groupBy(driverId),",
+				"     driverRef = first(driverRef),",
+				"          number = first(number),",
+				"          code = first(code),",
+				"          forename = first(forename),",
+				"          surname = first(surname),",
+				"          dob = first(dob),",
+				"          nationality = first(nationality),",
+				"          url = first(url)) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          number as integer,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

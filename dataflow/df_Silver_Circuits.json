@@ -1,0 +1,80 @@
+{
+	"name": "df_Silver_Circuits",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Circuits",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          circuitId as string,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as string,",
+				"          lng as string,",
+				"          alt as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(circuitId = toInteger(trim(circuitId)),",
+				"          circuitRef = trim(circuitRef),",
+				"          name = trim(name),",
+				"          location = iif(isNull(location) || trim(location) == '' || lower(trim(location)) == '\\\\n' || lower(trim(location)) == 'n/a', toString(null()), trim(location)),",
+				"          country = iif(isNull(country) || trim(country) == '' || lower(trim(country)) == '\\\\n' || lower(trim(country)) == 'n/a', toString(null()), trim(country)),",
+				"          lat = iif(isNull(lat) || trim(lat) == '' || lower(trim(lat)) == '\\\\n' || lower(trim(lat)) == 'n/a', toDouble(null()), toDouble(trim(lat))),",
+				"          lng = iif(isNull(lng) || trim(lng) == '' || lower(trim(lng)) == '\\\\n' || lower(trim(lng)) == 'n/a', toDouble(null()), toDouble(trim(lng))),",
+				"          alt = iif(isNull(alt) || trim(alt) == '' || lower(trim(alt)) == '\\\\n' || lower(trim(alt)) == 'n/a', toInteger(null()), toInteger(trim(alt))),",
+				"          url = iif(isNull(url) || trim(url) == '' || lower(trim(url)) == '\\\\n', toString(null()), trim(url))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as double,",
+				"          lng as double,",
+				"          alt as integer,",
+				"          url as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

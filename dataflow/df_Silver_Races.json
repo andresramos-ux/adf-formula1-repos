@@ -1,0 +1,116 @@
+{
+	"name": "df_Silver_Races",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Races",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Races",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				},
+				{
+					"name": "derivedColumn3"
+				},
+				{
+					"name": "derivedColumn4"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          year as string,",
+				"          round as string,",
+				"          circuitId as string,",
+				"          name as string,",
+				"          date as string,",
+				"          time as string,",
+				"          url as string,",
+				"          fp1_date as string,",
+				"          fp1_time as string,",
+				"          fp2_date as string,",
+				"          fp2_time as string,",
+				"          fp3_date as string,",
+				"          fp3_time as string,",
+				"          quali_date as string,",
+				"          quali_time as string,",
+				"          sprint_date as string,",
+				"          sprint_time as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(raceId = toInteger(trim(raceId)),",
+				"          year = toInteger(trim(year)),",
+				"          round = toInteger(trim(round)),",
+				"          circuitId = toInteger(trim(circuitId))) ~> derivedColumn1",
+				"derivedColumn1 derive(name = iif(isNull(name) || trim(name) == '' || lower(trim(name)) == '\\\\n', toString(null()), trim(name)),",
+				"          date = iif(regexMatch(trim(date), '^\\\\d{4}-\\\\d{2}-\\\\d{2}$'), toDate(trim(date), 'yyyy-MM-dd'), iif(regexMatch(trim(date), '^\\\\d{4}/\\\\d{2}/\\\\d{2}$'), toDate(trim(date), 'yyyy/MM/dd'), iif(regexMatch(trim(date), '^\\\\d{2}-[A-Za-z]{3}-\\\\d{4}$'), toDate(trim(date), 'dd-MMM-yyyy'), iif(regexMatch(trim(date), '^\\\\d{2}/\\\\d{2}/\\\\d{4}$'), toDate(trim(date), 'dd/MM/yyyy'), toDate(trim(date), 'MM-dd-yyyy'))))),",
+				"          time = iif(isNull(time) || trim(time) == '' || lower(trim(time)) == '\\\\n', toString(null()), trim(time)),",
+				"          url = iif(isNull(url) || trim(url) == '' || lower(trim(url)) == '\\\\n', toString(null()), trim(url))) ~> derivedColumn2",
+				"derivedColumn2 derive(fp1_date = iif(isNull(fp1_date) || trim(fp1_date) == '' || lower(trim(fp1_date)) == '\\\\n', toDate(null()), toDate(trim(fp1_date), 'yyyy-MM-dd')),",
+				"          fp1_time = iif(isNull(fp1_time) || trim(fp1_time) == '' || lower(trim(fp1_time)) == '\\\\n', toString(null()), trim(fp1_time)),",
+				"          fp2_date = iif(isNull(fp2_date) || trim(fp2_date) == '' || lower(trim(fp2_date)) == '\\\\n', toDate(null()), toDate(trim(fp2_date), 'yyyy-MM-dd')),",
+				"          fp2_time = iif(isNull(fp2_time) || trim(fp2_time) == '' || lower(trim(fp2_time)) == '\\\\n', toString(null()), trim(fp2_time)),",
+				"          fp3_date = iif(isNull(fp3_date) || trim(fp3_date) == '' || lower(trim(fp3_date)) == '\\\\n', toDate(null()), toDate(trim(fp3_date), 'yyyy-MM-dd')),",
+				"          fp3_time = iif(isNull(fp3_time) || trim(fp3_time) == '' || lower(trim(fp3_time)) == '\\\\n', toString(null()), trim(fp3_time))) ~> derivedColumn3",
+				"derivedColumn3 derive(quali_date = iif(isNull(quali_date) || trim(quali_date) == '' || lower(trim(quali_date)) == '\\\\n', toDate(null()), toDate(trim(quali_date), 'yyyy-MM-dd')),",
+				"          quali_time = iif(isNull(quali_time) || trim(quali_time) == '' || lower(trim(quali_time)) == '\\\\n', toString(null()), trim(quali_time)),",
+				"          sprint_date = iif(isNull(sprint_date) || trim(sprint_date) == '' || lower(trim(sprint_date)) == '\\\\n', toDate(null()), toDate(trim(sprint_date), 'yyyy-MM-dd')),",
+				"          sprint_time = iif(isNull(sprint_time) || trim(sprint_time) == '' || lower(trim(sprint_time)) == '\\\\n', toString(null()), trim(sprint_time))) ~> derivedColumn4",
+				"derivedColumn4 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          year as integer,",
+				"          round as integer,",
+				"          circuit_id as integer,",
+				"          name as string,",
+				"          date as date,",
+				"          time as timestamp,",
+				"          url as string,",
+				"          fp1_date as date,",
+				"          fp1_time as timestamp,",
+				"          fp2_date as date,",
+				"          fp2_time as timestamp,",
+				"          fp3_date as date,",
+				"          fp3_time as timestamp,",
+				"          quali_date as date,",
+				"          quali_time as timestamp,",
+				"          sprint_date as date,",
+				"          sprint_time as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
