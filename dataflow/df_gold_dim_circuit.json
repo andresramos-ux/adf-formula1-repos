@@ -1,16 +1,77 @@
 {
-	"name": "dataflow1",
+	"name": "df_gold_dim_circuit",
 	"properties": {
 		"folder": {
 			"name": "Gold"
 		},
 		"type": "MappingDataFlow",
 		"typeProperties": {
-			"sources": [],
-			"sinks": [],
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_circuit",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
 			"transformations": [],
 			"scriptLines": [
-				""
+				"source(output(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT\\n    circuitId AS circuit_id,\\n    CAST(LEFT(LTRIM(RTRIM(circuitRef)), 60) AS VARCHAR(60)) AS circuit_ref,\\n    CAST(LEFT(LTRIM(RTRIM([name])), 120) AS VARCHAR(120)) AS circuit_name,\\n    CAST(ISNULL(NULLIF(LEFT(LTRIM(RTRIM([location])), 80), \\'\\'), \\'Unknown\\') AS VARCHAR(80)) AS [location],\\n    CAST(ISNULL(NULLIF(LEFT(LTRIM(RTRIM(country)), 60), \\'\\'), \\'Unknown\\') AS VARCHAR(60)) AS country,\\n    CAST(lat AS DECIMAL(9,6)) AS latitude,\\n    CAST(lng AS DECIMAL(9,6)) AS longitude,\\n    CAST(alt AS INT) AS altitude_m\\nFROM silver.circuits',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_sk as integer,",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          circuit_id,",
+				"          circuit_ref,",
+				"          circuit_name,",
+				"          location,",
+				"          country,",
+				"          latitude,",
+				"          longitude,",
+				"          altitude_m",
+				"     )) ~> sink1"
 			]
 		}
 	}

@@ -1,0 +1,70 @@
+{
+	"name": "df_gold_dim_driver",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Drivers",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_driver",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as short,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          full_name as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT\\n    driverId AS driver_id,\\n    CAST(LEFT(LTRIM(RTRIM(driverRef)), 60) AS VARCHAR(60)) AS driver_ref,\\n    CAST([number] AS SMALLINT) AS permanent_number,\\n    CAST(NULLIF(LEFT(LTRIM(RTRIM([code])), 3), \\'\\') AS CHAR(3)) AS driver_code,\\n    CAST(LEFT(LTRIM(RTRIM(forename)), 60) AS VARCHAR(60)) AS forename,\\n    CAST(LEFT(LTRIM(RTRIM(surname)), 60) AS VARCHAR(60)) AS surname,\\n    CAST(LEFT(LTRIM(RTRIM(ISNULL(forename, \\'\\') + \\' \\' + ISNULL(surname, \\'\\'))), 125) AS VARCHAR(125)) AS full_name,\\n    CAST(dob AS DATE) AS dob,\\n    CAST(ISNULL(NULLIF(LEFT(LTRIM(RTRIM(nationality)), 60), \\'\\'), \\'Unknown\\') AS VARCHAR(60)) AS nationality\\nFROM silver.drivers',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_sk as integer,",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          full_name as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
