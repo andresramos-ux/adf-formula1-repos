@@ -1,0 +1,66 @@
+{
+	"name": "df_gold_dim_status",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Status",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_status",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          status_id as integer,",
+				"          status_description as string,",
+				"          status_category as string,",
+				"          is_finished_flag as boolean",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT\\n    statusId AS status_id,\\n    CAST(LEFT(LTRIM(RTRIM([status])), 80) AS VARCHAR(80)) AS status_description,\\n    CAST(CASE\\n        WHEN LOWER([status]) = \\'finished\\' OR [status] LIKE \\'+%Lap%\\' OR [status] LIKE \\'+%Laps%\\' THEN \\'Finished\\'\\n        WHEN LOWER([status]) LIKE \\'%engine%\\' OR LOWER([status]) LIKE \\'%gearbox%\\' OR LOWER([status]) LIKE \\'%transmission%\\'\\n             OR LOWER([status]) LIKE \\'%clutch%\\' OR LOWER([status]) LIKE \\'%hydraulics%\\' OR LOWER([status]) LIKE \\'%electrical%\\'\\n             OR LOWER([status]) LIKE \\'%brakes%\\' OR LOWER([status]) LIKE \\'%suspension%\\' OR LOWER([status]) LIKE \\'%radiator%\\'\\n             OR LOWER([status]) LIKE \\'%fuel%\\' OR LOWER([status]) LIKE \\'%oil%\\' OR LOWER([status]) LIKE \\'%exhaust%\\'\\n             OR LOWER([status]) LIKE \\'%battery%\\' OR LOWER([status]) LIKE \\'%turbo%\\' OR LOWER([status]) LIKE \\'%differential%\\'\\n             OR LOWER([status]) LIKE \\'%overheating%\\' OR LOWER([status]) LIKE \\'%water%\\' OR LOWER([status]) LIKE \\'%mechanical%\\'\\n             OR LOWER([status]) LIKE \\'%power%\\' OR LOWER([status]) LIKE \\'%ers%\\' OR LOWER([status]) LIKE \\'%drs%\\' THEN \\'Mechanical\\'\\n        WHEN LOWER([status]) LIKE \\'%accident%\\' OR LOWER([status]) LIKE \\'%collision%\\' OR LOWER([status]) LIKE \\'%spun off%\\'\\n             OR LOWER([status]) LIKE \\'%crash%\\' THEN \\'Accident\\'\\n        ELSE \\'Other\\'\\n    END AS VARCHAR(30)) AS status_category,\\n    CAST(CASE\\n        WHEN LOWER([status]) = \\'finished\\' OR [status] LIKE \\'+%Lap%\\' OR [status] LIKE \\'+%Laps%\\' THEN 1\\n        ELSE 0\\n    END AS BIT) AS is_finished_flag\\nFROM silver.status',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          status_sk as integer,",
+				"          status_id as integer,",
+				"          status_description as string,",
+				"          status_category as string,",
+				"          is_finished_flag as boolean",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          status_id,",
+				"          status_description,",
+				"          status_category,",
+				"          is_finished_flag",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}
