@@ -1,0 +1,243 @@
+{
+	"name": "df_gold_fact_pit_stops",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Pitstops",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_race",
+						"type": "DatasetReference"
+					},
+					"name": "dimrace"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_date",
+						"type": "DatasetReference"
+					},
+					"name": "dimdate"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_driver",
+						"type": "DatasetReference"
+					},
+					"name": "dimdriver"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_constructor",
+						"type": "DatasetReference"
+					},
+					"name": "DimConstructor"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_circuit",
+						"type": "DatasetReference"
+					},
+					"name": "DimCircuit"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_gold_fact_pit_stops",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "lookup1"
+				},
+				{
+					"name": "lookup2"
+				},
+				{
+					"name": "lookup3"
+				},
+				{
+					"name": "lookup4"
+				},
+				{
+					"name": "lookup5"
+				},
+				{
+					"name": "select1"
+				},
+				{
+					"name": "filter1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          race_id as integer,",
+				"          date_sk_lookup as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          circuit_id as integer,",
+				"          stop_number as integer,",
+				"          lap_number as short,",
+				"          duration_ms as integer,",
+				"          duration_seconds as decimal(8,3),",
+				"          pit_stop_category as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT\\n    ps.raceId AS race_id,\\n    CAST(((YEAR(CAST(rc.[date] AS DATE)) * 10000) + (MONTH(CAST(rc.[date] AS DATE)) * 100) + DAY(CAST(rc.[date] AS DATE))) AS INT) AS date_sk_lookup,\\n    ps.driverId AS driver_id,\\n    r.constructorId AS constructor_id,\\n    rc.circuitId AS circuit_id,\\n    CAST(ps.[stop] AS TINYINT) AS stop_number,\\n    CAST(ps.lap AS SMALLINT) AS lap_number,\\n    CAST(ps.milliseconds AS INT) AS duration_ms,\\n    CAST(CASE WHEN ps.milliseconds IS NOT NULL THEN ps.milliseconds / 1000.0 ELSE NULL END AS DECIMAL(8,3)) AS duration_seconds,\\n    CAST(CASE\\n        WHEN ps.milliseconds IS NULL THEN \\'Desconocido\\'\\n        WHEN ps.milliseconds < 22000 THEN \\'Rápido (<22s)\\'\\n        WHEN ps.milliseconds <= 30000 THEN \\'Normal (22-30s)\\'\\n        ELSE \\'Lento (>30s)\\'\\n    END AS VARCHAR(20)) AS pit_stop_category\\nFROM silver.pit_stops ps\\nINNER JOIN silver.races rc\\n    ON ps.raceId = rc.raceId\\nLEFT JOIN silver.results r\\n    ON ps.raceId = r.raceId\\n   AND ps.driverId = r.driverId\\nWHERE ps.raceId IS NOT NULL\\n  AND ps.driverId IS NOT NULL\\n  AND ps.[stop] IS NOT NULL\\n  AND ps.lap IS NOT NULL',",
+				"     format: 'query') ~> source1",
+				"source(output(",
+				"          race_sk as integer,",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> dimrace",
+				"source(output(",
+				"          date_sk as integer,",
+				"          full_date as date,",
+				"          year as integer,",
+				"          decade as string,",
+				"          quarter as integer,",
+				"          month as integer,",
+				"          month_name as string,",
+				"          day_of_week as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> dimdate",
+				"source(output(",
+				"          driver_sk as integer,",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          full_name as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> dimdriver",
+				"source(output(",
+				"          constructor_sk as integer,",
+				"          constructor_id as integer,",
+				"          constructor_ref as string,",
+				"          constructor_name as string,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> DimConstructor",
+				"source(output(",
+				"          circuit_sk as integer,",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> DimCircuit",
+				"source1, dimrace lookup(source1@race_id == dimrace@race_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup1",
+				"lookup1, dimdate lookup(date_sk_lookup == date_sk,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup2",
+				"lookup2, dimdriver lookup(source1@driver_id == dimdriver@driver_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup3",
+				"lookup3, DimConstructor lookup(source1@constructor_id == DimConstructor@constructor_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup4",
+				"lookup4, DimCircuit lookup(source1@circuit_id == DimCircuit@circuit_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup5",
+				"lookup5 select(mapColumn(",
+				"          stop_number,",
+				"          lap_number,",
+				"          duration_ms,",
+				"          duration_sec = duration_seconds,",
+				"          race_sk,",
+				"          date_sk,",
+				"          driver_sk,",
+				"          constructor_sk,",
+				"          circuit_sk",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 filter(!isNull(race_sk) && !isNull(date_sk) && !isNull(driver_sk) && !isNull(constructor_sk) && !isNull(circuit_sk)) ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          pit_stop_sk as long,",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3),",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_sk,",
+				"          date_sk,",
+				"          driver_sk,",
+				"          constructor_sk,",
+				"          circuit_sk,",
+				"          stop_number,",
+				"          lap_number,",
+				"          duration_ms,",
+				"          duration_sec",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}
