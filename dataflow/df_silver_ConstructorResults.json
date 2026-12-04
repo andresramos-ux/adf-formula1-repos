@@ -1,0 +1,65 @@
+{
+	"name": "df_silver_ConstructorResults",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Constructor_results",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Constructor_results",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          constructorResultsId as string,",
+				"          raceId as string,",
+				"          constructorId as string,",
+				"          points as string,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(constructorResultsId = toInteger(trim(constructorResultsId)),",
+				"          raceId = toInteger(trim(raceId)),",
+				"          constructorId = toInteger(trim(constructorId)),",
+				"          points = iif(isNull(points) || trim(points) == '' || lower(trim(points)) == '\\\\n' || lower(trim(points)) == 'null', toDouble(null()), toDouble(trim(points))),",
+				"          status = iif(isNull(status) || trim(status) == '' || lower(trim(status)) == '\\\\n' || lower(trim(status)) == 'null', toString(null()), trim(status))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructorResultsId as string,",
+				"          raceId as string,",
+				"          constructorId as string,",
+				"          points as string,",
+				"          status as string",
+				"     ),",
+				"     umask: 0022,",
+				"     preCommands: [],",
+				"     postCommands: [],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> sink1"
+			]
+		}
+	}
+}

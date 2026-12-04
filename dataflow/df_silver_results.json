@@ -1,0 +1,141 @@
+{
+	"name": "df_silver_results",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Results",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Results",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				},
+				{
+					"name": "derivedColumn3"
+				},
+				{
+					"name": "derivedColumn4"
+				},
+				{
+					"name": "aggregate1"
+				},
+				{
+					"name": "filter1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          resultId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          grid as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          positionOrder as string,",
+				"          points as string,",
+				"          laps as string,",
+				"          time as string,",
+				"          milliseconds as string,",
+				"          fastestLap as string,",
+				"          rank as string,",
+				"          fastestLapTime as string,",
+				"          fastestLapSpeed as string,",
+				"          statusId as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(resultId = toInteger(trim(resultId)),",
+				"          raceId = toInteger(trim(raceId)),",
+				"          driverId = toInteger(trim(driverId)),",
+				"          constructorId = toInteger(trim(constructorId))) ~> derivedColumn1",
+				"derivedColumn1 derive(number = iif(isNull(number) || trim(number) == '' || lower(trim(number)) == '\\\\n' || lower(trim(number)) == 'null', toInteger(null()), toInteger(trim(number))),",
+				"          grid = iif(isNull(grid) || trim(grid) == '' || lower(trim(grid)) == '\\\\n' || lower(trim(grid)) == 'null', toInteger(null()), toInteger(trim(grid))),",
+				"          position = iif(isNull(position) || trim(position) == '' || lower(trim(position)) == '\\\\n' || lower(trim(position)) == 'null', toInteger(null()), toInteger(trim(position))),",
+				"          positionText = iif(isNull(positionText) || trim(positionText) == '' || lower(trim(positionText)) == '\\\\n' || lower(trim(positionText)) == 'null', toString(null()), trim(positionText))) ~> derivedColumn2",
+				"derivedColumn2 derive(positionOrder = iif(isNull(positionOrder) || trim(positionOrder) == '' || lower(trim(positionOrder)) == '\\\\n' || lower(trim(positionOrder)) == 'null', toInteger(null()), toInteger(trim(positionOrder))),",
+				"          points = iif(isNull(points) || trim(points) == '' || lower(trim(points)) == '\\\\n' || lower(trim(points)) == 'null', toDouble(null()), toDouble(trim(points))),",
+				"          laps = iif(isNull(laps) || trim(laps) == '' || lower(trim(laps)) == '\\\\n' || lower(trim(laps)) == 'null', toInteger(null()), toInteger(trim(laps))),",
+				"          time = iif(isNull(time) || trim(time) == '' || lower(trim(time)) == '\\\\n' || lower(trim(time)) == 'null', toString(null()), trim(time)),",
+				"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '' || lower(trim(milliseconds)) == '\\\\n' || lower(trim(milliseconds)) == 'null', toInteger(null()), toInteger(trim(milliseconds))),",
+				"          fastestLap = iif(isNull(fastestLap) || trim(fastestLap) == '' || lower(trim(fastestLap)) == '\\\\n' || lower(trim(fastestLap)) == 'null', toInteger(null()), toInteger(trim(fastestLap))),",
+				"          rank = iif(isNull(rank) || trim(rank) == '' || lower(trim(rank)) == '\\\\n' || lower(trim(rank)) == 'null', toInteger(null()), toInteger(trim(rank)))) ~> derivedColumn3",
+				"derivedColumn3 derive(fastestLapTime = iif(isNull(fastestLapTime) || trim(fastestLapTime) == '' || lower(trim(fastestLapTime)) == '\\\\n' || lower(trim(fastestLapTime)) == 'null', toString(null()), trim(fastestLapTime)),",
+				"          fastestLapSpeed = iif(isNull(fastestLapSpeed) || trim(fastestLapSpeed) == '' || lower(trim(fastestLapSpeed)) == '\\\\n' || lower(trim(fastestLapSpeed)) == 'null', toDouble(null()), toDouble(trim(fastestLapSpeed))),",
+				"          statusId = toInteger(trim(statusId))) ~> derivedColumn4",
+				"filter1 aggregate(groupBy(resultId),",
+				"     raceId = first(raceId),",
+				"          driverId = first(driverId),",
+				"          constructorId = first(constructorId),",
+				"          number = first(number),",
+				"          grid = first(grid),",
+				"          position = first(position),",
+				"          positionText = first(positionText),",
+				"          positionOrder = first(positionOrder),",
+				"          laps = first(laps),",
+				"          time = first(time),",
+				"          milliseconds = first(milliseconds),",
+				"          points = first(points),",
+				"          fastestLap = first(fastestLap),",
+				"          rank = first(rank),",
+				"          fastestLapTime = first(fastestLapTime),",
+				"          fastestLapSpeed = first(fastestLapSpeed),",
+				"          statusId = first(statusId)) ~> aggregate1",
+				"derivedColumn4 filter(!isNull(resultId) && resultId != 99999 && !isNull(raceId) && raceId != 99999 && !isNull(driverId) && driverId != 99999 && !isNull(constructorId) && constructorId != 99999 && !isNull(statusId) && statusId != 99999) ~> filter1",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          result_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          number as integer,",
+				"          grid as integer,",
+				"          position as integer,",
+				"          position_text as string,",
+				"          position_order as integer,",
+				"          points as decimal(8,2),",
+				"          laps as integer,",
+				"          time as string,",
+				"          milliseconds as integer,",
+				"          fastest_lap as integer,",
+				"          rank as integer,",
+				"          fastest_lap_time as string,",
+				"          fastest_lap_speed as decimal(8,3),",
+				"          status_id as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

@@ -1,0 +1,77 @@
+{
+	"name": "df_silver_driverStandings",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Driver_Standings",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_DriverStandings",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverStandingsId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          points as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          wins as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(driverStandingsId = toInteger(trim(driverStandingsId)),",
+				"          raceId = toInteger(trim(raceId)),",
+				"          driverId = toInteger(trim(driverId))) ~> derivedColumn1",
+				"derivedColumn1 derive(points = iif(isNull(points) || trim(points) == '' || lower(trim(points)) == '\\\\n' || lower(trim(points)) == 'null', toDouble(null()), toDouble(trim(points))),",
+				"          position = iif(isNull(position) || trim(position) == '' || lower(trim(position)) == '\\\\n' || lower(trim(position)) == 'null', toInteger(null()), toInteger(trim(position))),",
+				"          positionText = iif(isNull(positionText) || trim(positionText) == '' || lower(trim(positionText)) == '\\\\n' || lower(trim(positionText)) == 'null', toString(null()), trim(positionText)),",
+				"          wins = iif(isNull(wins) || trim(wins) == '' || lower(trim(wins)) == '\\\\n' || lower(trim(wins)) == 'null', toInteger(null()), toInteger(trim(wins)))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_standings_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          points as decimal(8,2),",
+				"          position as integer,",
+				"          position_text as string,",
+				"          wins as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

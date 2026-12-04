@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "derivedColumn2"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -52,7 +55,14 @@
 				"          time = iif(isNull(time) || trim(time) == '' || lower(trim(time)) == '\\\\n' || lower(trim(time)) == 'null', toString(null()), trim(time)),",
 				"          duration = iif(isNull(duration) || trim(duration) == '' || lower(trim(duration)) == '\\\\n' || lower(trim(duration)) == 'null', toString(null()), trim(duration)),",
 				"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '' || lower(trim(milliseconds)) == '\\\\n' || lower(trim(milliseconds)) == 'null', toInteger(null()), toInteger(trim(milliseconds)))) ~> derivedColumn2",
-				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"derivedColumn2 aggregate(groupBy(raceId,",
+				"          driverId,",
+				"          stop),",
+				"     lap = first(lap),",
+				"          time = first(time),",
+				"          duration = first(duration),",
+				"          milliseconds = first(milliseconds)) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          race_id as integer,",

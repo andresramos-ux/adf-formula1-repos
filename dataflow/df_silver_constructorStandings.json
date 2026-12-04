@@ -1,0 +1,77 @@
+{
+	"name": "df_silver_constructorStandings",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Constructor_standings",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_ConstructorStandings",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          constructorStandingsId as string,",
+				"          raceId as string,",
+				"          constructorId as string,",
+				"          points as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          wins as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(constructorStandingsId = toInteger(trim(constructorStandingsId)),",
+				"          raceId = toInteger(trim(raceId)),",
+				"          constructorId = toInteger(trim(constructorId)),",
+				"          points = iif(isNull(points) || trim(points) == '' || lower(trim(points)) == '\\\\n' || lower(trim(points)) == 'null', toDouble(null()), toDouble(trim(points)))) ~> derivedColumn1",
+				"derivedColumn1 derive(position = iif(isNull(position) || trim(position) == '' || lower(trim(position)) == '\\\\n' || lower(trim(position)) == 'null', toInteger(null()), toInteger(trim(position))),",
+				"          positionText = iif(isNull(positionText) || trim(positionText) == '' || lower(trim(positionText)) == '\\\\n' || lower(trim(positionText)) == 'null', toString(null()), trim(positionText)),",
+				"          wins = iif(isNull(wins) || trim(wins) == '' || lower(trim(wins)) == '\\\\n' || lower(trim(wins)) == 'null', toInteger(null()), toInteger(trim(wins)))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructor_standings_id as integer,",
+				"          race_id as integer,",
+				"          constructor_id as integer,",
+				"          points as decimal(8,2),",
+				"          position as integer,",
+				"          position_text as string,",
+				"          wins as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
